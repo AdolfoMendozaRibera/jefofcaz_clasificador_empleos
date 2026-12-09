@@ -3,6 +3,7 @@ import { clienteApi } from "./api";
 import { Analyze } from "./components/Analyze";
 import { Batch } from "./components/Batch";
 import { Metrics } from "./components/Metrics";
+import { Agent } from "./components/Agent";
 
 export function App() {
   const [pestañaActiva, setPestañaActiva] = useState("analyze");
@@ -84,6 +85,14 @@ export function App() {
           <span>📊</span>
           <span>Dashboard de Métricas</span>
         </button>
+
+        <button
+          className={`tab-button ${pestañaActiva === "agent" ? "active" : ""}`}
+          onClick={() => setPestañaActiva("agent")}
+        >
+          <span>🤖</span>
+          <span>Asistente Agente</span>
+        </button>
       </nav>
 
       {/* Vistas Dinámicas */}
@@ -91,6 +100,7 @@ export function App() {
         {pestañaActiva === "analyze" && <Analyze />}
         {pestañaActiva === "batch" && <Batch />}
         {pestañaActiva === "metrics" && <Metrics />}
+        {pestañaActiva === "agent" && <Agent />}
       </main>
 
       {/* Pie de Página Técnico */}
