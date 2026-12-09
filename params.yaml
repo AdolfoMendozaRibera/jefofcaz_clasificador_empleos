@@ -49,3 +49,12 @@ experiments:
     logistic_regression:
       C: [0.5, 1.0, 2.0, 5.0]
       class_weight: [null, balanced]
+
+agent:
+  max_steps: 4                 # Tope duro de pasos ReAct (nunca > 4)
+  umbral_confianza_baja: 0.70  # Probabilidad minima para considerar confianza alta
+  margen_hibrido: 0.15         # Diferencia minima entre top-1 y top-2 para no marcar puesto hibrido
+  rpm_limite_local: 10         # Solicitudes por minuto permitidas localmente hacia Gemini
+  timeout_llm_s: 20            # Timeout por llamada al LLM (segundos)
+  max_chars_log: 120           # Maximo de caracteres de entrada registrados en logs/traza
+  modelo_defecto: "gemini-2.5-flash"
