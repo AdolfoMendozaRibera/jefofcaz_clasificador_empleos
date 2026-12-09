@@ -20,6 +20,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from api.agente.schemas_agente import RespuestaAgente, SaludAgenteResponse, SolicitudAgente
+from api.agente.servicio_agente import ServicioAgente
 from api.schemas import (
     BatchResponse,
     ErrorResponse,
@@ -243,4 +245,41 @@ def root_redirect():
         "documentacion": "/docs",
         "version": "1.0.0",
     }
+
+
+# -----------------------------------------------------------------------------
+# Endpoints Aditivos del Agente de IA (no alteran los endpoints congelados)
+# -----------------------------------------------------------------------------
+_servicio_agente_singleton: ServicioAgente | None = None
+
+
+def obtener_servicio_agente() -> ServicioAgente:
+    """Obtiene o inicializa el servicio del agente reutilizando `model_service`."""
+    global _servicio_agente_singleton
+    if _servicio_agente_singleton is None:
+        _servicio_agente_singleton = ServicioAgente(servicio_modelo=model_service)
+    return _servicio_agente_singleton
+
+
+@app.get(
+    "/api/agent/health",
+    response_model=SaludAgenteResponse,
+    tags=["Agente IA"],
+    summary="Estado de salud propio de la capa agéntica",
+)
+def check_agent_health() -> SaludAgenteResponse:
+    """Verifica si el agente tiene configurada su clave LLM y acceso al modelo ML."""
+    return obtener_servicio_agente().salud()
+
+
+@app.post(
+    "/api/agent/run",
+    response_model=RespuestaAgente,
+    tags=["Agente IA"],
+    summary="Ejecuta el agente de IA sobre una oferta laboral o consulta de métricas",
+)
+def run_agent(solicitud: SolicitudAgente) -> JSONResponse:
+    """Orquesta Router → Especialistas → ReAct → Herramientas → Verificador en threadpool."""
+    http_status, respuesta = obtener_servicio_agente().ejecutar(solicitud)
+    return JSONResponse(status_code=http_status, content=respuesta.model_dump(mode="json"))
 

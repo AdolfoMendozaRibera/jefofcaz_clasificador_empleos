@@ -71,6 +71,23 @@ class ConfiguracionAgente:
     gemini_api_key: Optional[str]
 
 
+def _cargar_dotenv_si_existe(raiz: Path) -> None:
+    """Carga variables de `.env` local si existen y no fueron definidas en el entorno."""
+    ruta_env = raiz / ".env"
+    if not ruta_env.exists():
+        return
+    with open(ruta_env, "r", encoding="utf-8") as f:
+        for linea in f:
+            limpia = linea.strip()
+            if not limpia or limpia.startswith("#") or "=" not in limpia:
+                continue
+            clave, valor = limpia.split("=", 1)
+            clave = clave.strip()
+            valor = valor.strip().strip('"').strip("'")
+            if clave and clave not in os.environ:
+                os.environ[clave] = valor
+
+
 def cargar_configuracion_agente(ruta_params: Optional[Path] = None) -> ConfiguracionAgente:
     """Carga la configuración del agente desde `params.yaml` y variables de entorno.
 
@@ -80,6 +97,7 @@ def cargar_configuracion_agente(ruta_params: Optional[Path] = None) -> Configura
         True
     """
     raiz = Path(__file__).resolve().parent.parent.parent
+    _cargar_dotenv_si_existe(raiz)
     archivo_params = ruta_params or (raiz / "params.yaml")
 
     datos_agente: dict = {}
