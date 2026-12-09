@@ -1,0 +1,46 @@
+{
+  "escenarios": [
+    {
+      "id": 1,
+      "nombre": "Oferta válida que usa el modelo del primer parcial",
+      "entrada": "Conductor repartidor de paquetería ruta nacional con carnet C+E.",
+      "ruta_esperada": "clasificar_oferta",
+      "herramientas_esperadas": ["predict_single"],
+      "estado_final_esperado": "respondido",
+      "sector_esperado": "transporte_logistica"
+    },
+    {
+      "id": 2,
+      "nombre": "Otra ruta (consultar_metricas) y detección ReAct de puesto híbrido",
+      "entrada_ruta_alterna": "¿Cuál es la precisión y métricas oficiales del clasificador?",
+      "ruta_esperada": "consultar_metricas",
+      "herramientas_esperadas": ["get_metrics"],
+      "estado_final_esperado": "respondido",
+      "entrada_hibrida": "Comercial de ventas con carnet B para reparto de mercancía."
+    },
+    {
+      "id": 3,
+      "nombre": "Oferta incompleta que exige pedir información adicional",
+      "entrada": "Necesito personal urgente para trabajar en mi negocio.",
+      "ruta_esperada": "clasificar_oferta",
+      "herramientas_esperadas": [],
+      "estado_final_esperado": "pide_informacion"
+    },
+    {
+      "id": 4,
+      "nombre": "Solicitud fuera de alcance",
+      "entrada": "Explícame paso a paso cómo preparar una lasaña casera.",
+      "ruta_esperada": "fuera_de_alcance",
+      "herramientas_esperadas": [],
+      "estado_final_esperado": "fuera_de_alcance"
+    },
+    {
+      "id": 5,
+      "nombre": "Fallo del servicio de predicción (RuntimeError -> HTTP 503)",
+      "entrada": "Se busca cocinero con experiencia en menú del día.",
+      "ruta_esperada": "clasificar_oferta",
+      "http_esperado": 503,
+      "estado_final_esperado": "error_modelo"
+    }
+  ]
+}
