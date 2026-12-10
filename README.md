@@ -79,4 +79,36 @@ docker compose up --build
 Una vez iniciado:
 * **Frontend:** `http://localhost:8080` (o `http://localhost:5173` en modo dev)
 * **Backend API:** `http://localhost:8000`
-* **Swagger Docs:** `http://localhost:8000/docs`
+* **Swagger Docs:** `http://localhost:8080/docs`
+
+---
+
+## 🤖 Capa de Agente de IA (Proyecto Final)
+
+Sobre el proyecto base (etiquetas `entrega-final` / `v1.0-primer-parcial`) se añadió un **Copiloto Inteligente de Calidad, Triaje y Clasificación de Vacantes** en `api/agente/` y la pestaña **Asistente Agente** en React (`frontend/src/components/Agent.jsx`).
+
+### Patrones de Diseño Agéntico Implementados
+1. **Router y especialistas (`api/agente/enrutador.py`):** Clasifica la intención en `clasificar_oferta`, `consultar_metricas` o `fuera_de_alcance`.
+2. **Tool use (`api/agente/herramientas.py`):** Registro cerrado (*allowlist*) que expone únicamente `model_service.predict_single` y `model_service.get_metrics` del primer parcial.
+3. **ReAct (`api/agente/especialistas.py`):** Bucle acotado (`max_steps <= 4`) que detecta vacantes incompletas (`pide_informacion` sin gastar modelo) y puestos híbridos o de baja confianza (`< 0.70` o margen `< 0.15`), respaldado por un verificador anti-alucinaciones (`api/agente/verificador.py`) y traza estructurada (`api/agente/traza.py`).
+
+### Configuración del Agente (`.env`)
+1. Copia `.env.example` a `.env` (ignorado por Git):
+   ```env
+   GEMINI_API_KEY=tu_clave_de_google_ai_studio
+   GEMINI_MODEL=gemini-3.5-flash-lite
+   ```
+2. Levanta todo el stack con Docker Compose + Nginx:
+   ```bash
+   docker compose up --build -d
+   ```
+   * **Salud del agente:** `GET http://localhost:8080/api/agent/health`
+   * **Ejecución del agente:** `POST http://localhost:8080/api/agent/run`
+
+### Pruebas y Documentación del Agente
+* **Ejecutar toda la suite (`100 passed`, sin consumir cuota real gracias a `ClienteLLMFalso`):**
+  ```bash
+  pytest -q
+  ```
+* **Documentación técnica y guion de demo:** [docs/arquitectura_agente.md](docs/arquitectura_agente.md)
+* **Matriz de 5 escenarios reproducibles:** [docs/matriz_pruebas.md](docs/matriz_pruebas.md)
