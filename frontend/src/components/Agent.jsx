@@ -178,29 +178,27 @@ export function Agent() {
       </Card>
 
       {cargando && (
-        <Card title="Ejecutando flujo agéntico...">
-          <Skeleton lines={4} />
+        <Card title="Ejecutando flujo agéntico..." icon="⏳">
+          <div className="agent-skeleton-stack">
+            <Skeleton height="22px" width="60%" />
+            <Skeleton height="16px" width="90%" />
+            <Skeleton height="16px" width="75%" />
+          </div>
         </Card>
       )}
 
       {error && !cargando && (
-        <div className="agent-error-box">
-          <AlertError message={error} />
-          <div className="agent-retry-row">
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={cargando || esperaCuota > 0}
-              onClick={() =>
-                textoAcumulado && complemento.trim()
-                  ? enviarSolicitud(complemento, textoAcumulado)
-                  : enviarSolicitud(texto, null)
-              }
-            >
-              {esperaCuota > 0 ? `Reintentar en ${esperaCuota}s` : "Reintentar"}
-            </button>
-          </div>
-        </div>
+        <AlertError
+          mensaje={error}
+          onRetry={
+            esperaCuota > 0
+              ? undefined
+              : () =>
+                  textoAcumulado && complemento.trim()
+                    ? enviarSolicitud(complemento, textoAcumulado)
+                    : enviarSolicitud(texto, null)
+          }
+        />
       )}
 
       {!cargando && !error && !respuesta && (
@@ -214,7 +212,8 @@ export function Agent() {
       {!cargando && respuesta && (
         <Card
           title="Respuesta del Agente"
-          actions={<span className={`agent-state-badge ${infoEstado.clase}`}>{infoEstado.texto}</span>}
+          icon="🤖"
+          action={<span className={`agent-state-badge ${infoEstado.clase}`}>{infoEstado.texto}</span>}
         >
           <p className="agent-message-main">{respuesta.mensaje}</p>
 
@@ -254,7 +253,7 @@ export function Agent() {
           {verificable?.sector_predicho && (
             <div className="agent-verificable">
               <div className="agent-verificable-header">
-                <SectorBadge sectorId={verificable.sector_predicho} />
+                <SectorBadge sectorKey={verificable.sector_predicho} />
                 {typeof verificable.probabilidad === "number" && (
                   <span className="agent-prob-pill">
                     Confianza real: {formatoPorcentaje(verificable.probabilidad)}
@@ -273,13 +272,13 @@ export function Agent() {
                 )}
 
               {verificable.probabilidades && (
-                <ProbabilityBars probabilities={verificable.probabilidades} />
+                <ProbabilityBars probabilidades={verificable.probabilidades} />
               )}
 
               {verificable.raices_clave?.length > 0 && (
                 <div className="agent-tokens-wrap">
                   <span className="agent-label">Raíces NLP consideradas por el modelo:</span>
-                  <TokenList tokens={verificable.raices_clave} />
+                  <TokenList items={verificable.raices_clave} />
                 </div>
               )}
             </div>
@@ -308,10 +307,8 @@ export function Agent() {
       {traza && (
         <Card
           title="Traza de Ejecución (Observabilidad)"
-          subtitle={`ID: ${traza.id_ejecucion} · Ruta: ${
-            traza.ruta_seleccionada || "sin ruta"
-          } · LLM: ${traza.llamadas_llm} llamadas · ${traza.duracion_ms} ms`}
-          actions={
+          icon="🧭"
+          action={
             <button
               type="button"
               className="btn-secondary"
@@ -321,6 +318,11 @@ export function Agent() {
             </button>
           }
         >
+          <p className="agent-trace-subtitle">
+            ID: <code>{traza.id_ejecucion}</code> · Ruta:{" "}
+            <strong>{traza.ruta_seleccionada || "sin ruta"}</strong> · Llamadas LLM:{" "}
+            <strong>{traza.llamadas_llm}</strong> · {traza.duracion_ms} ms
+          </p>
           {trazaAbierta && (
             <div className="agent-trace-scroll">
               <div className="agent-trace-summary">

@@ -57,4 +57,4 @@ agent:
   rpm_limite_local: 10         # Solicitudes por minuto permitidas localmente hacia Gemini
   timeout_llm_s: 20            # Timeout por llamada al LLM (segundos)
   max_chars_log: 120           # Maximo de caracteres de entrada registrados en logs/traza
-  modelo_defecto: "gemini-2.5-flash"
+  modelo_defecto: "gemini-3.5-flash-lite"
